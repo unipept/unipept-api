@@ -41,7 +41,7 @@ pub fn calculate_fa(proteins: &[ProteinInfo]) -> FunctionalAggregation {
             *data.entry(annotation.to_string()).or_default() += proteins.len() as u32;
         }
 
-        // A protein is here once for every place where it has the peptide.
+        // A protein is here once for every place where it has the peptide, and always with the same list.
         let distinct = proteins.iter().unique_by(|protein| protein.uniprot_accession).count();
         for (kind, count) in &mut counts {
             if kind == "all" || annotations.contains(kind.as_str()) {

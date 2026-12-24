@@ -24,9 +24,7 @@ fn corpus(protein_count: usize) -> (Vec<String>, Vec<Vec<u8>>) {
     let annotations: Vec<Vec<u8>> = (0..protein_count)
         .map(|i| {
             // A share of real proteins carry no annotations at all, and they are not free: each
-            // one still has to be grouped with the others. One in eight is a stand-in for a
-            // proportion nobody here has measured against the real index — but any share beats
-            // the zero this corpus had, which made the case invisible.
+            // one still has to be grouped with the others. One in eight is a stand-in for that share.
             if i % 8 == 0 {
                 return encode("");
             }

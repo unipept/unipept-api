@@ -10,13 +10,13 @@ use crate::{
     controllers::{
         api::{default_cutoff, default_validate_taxa},
         generate_handlers,
-        mpa::{default_equate_il, default_report_taxa, default_tryptic},
+        mpa::{default_equate_il, default_report_taxa, default_report_taxa_fa, default_tryptic},
         request::Flag
     },
     errors::ApiError,
     helpers::{
         distinct_peptides,
-        fa_helper::{FunctionalAggregation, calculate_fa},
+        fa_helper::{FunctionalAggregation, TaxaAnnotations, calculate_fa, calculate_taxa_fa},
         filters::{
             UniprotFilter, crap_filter::CrapFilter, empty_filter::EmptyFilter, protein_filter::ProteinFilter,
             proteome_filter::ProteomeFilter, taxa_filter::TaxaFilter
@@ -39,6 +39,8 @@ pub struct Parameters {
     cutoff: usize,
     #[serde(default = "default_report_taxa")]
     report_taxa: Flag,
+    #[serde(default = "default_report_taxa_fa")]
+    report_taxa_fa: Flag,
     #[serde(default = "default_validate_taxa")]
     validate_taxa: Flag,
     filter: Option<Filter>
@@ -63,6 +65,8 @@ pub struct DataItem {
     fa: FunctionalAggregation,
     #[serde(skip_serializing_if = "Option::is_none")]
     taxa: Option<Vec<u32>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    taxa_fa: Option<Vec<TaxaAnnotations>>,
     crap_filtered: bool
 }
 
@@ -79,6 +83,7 @@ async fn handler(
         tryptic: Flag(tryptic),
         cutoff,
         report_taxa: Flag(report_taxa),
+        report_taxa_fa: Flag(report_taxa_fa),
         validate_taxa: Flag(validate_taxa),
         filter
     }: Parameters
@@ -133,13 +138,17 @@ async fn handler(
                 let lca = calculate_lca(taxa.iter().copied(), taxon_store, lineage_store, validate_taxa);
                 let lineage = get_lineage_array(lca as u32, lineage_store);
 
+                let fa = calculate_fa(&filtered_proteins);
+                let taxa_fa = if report_taxa_fa { Some(calculate_taxa_fa(&filtered_proteins, &fa)) } else { None };
+
                 Some(DataItem {
                     sequence: sequence.to_string(),
                     cutoff_used,
                     lca: Some(lca as u32),
                     lineage,
-                    fa: calculate_fa(&filtered_proteins),
+                    fa,
                     taxa: if report_taxa { Some(taxa) } else { None },
+                    taxa_fa,
                     crap_filtered
                 })
             })

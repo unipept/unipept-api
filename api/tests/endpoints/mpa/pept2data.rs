@@ -47,6 +47,38 @@ async fn report_taxa_adds_the_taxa_behind_the_lca() {
     assert_eq!(taxa, vec![8501, 8502], "the two species whose LCA is the genus");
 }
 
+/// `report_taxa_fa` says which taxa have an annotation, where `fa` only counts proteins.
+#[tokio::test(flavor = "multi_thread")]
+async fn report_taxa_fa_links_the_annotations_to_the_taxa() {
+    let (_, without) = post_json("/mpa/pept2data", json!({ "peptides": [COMMON] })).await;
+    assert!(without["peptides"][0].get("taxa_fa").is_none(), "absent unless asked for");
+
+    let (status, with) = post_json("/mpa/pept2data", json!({ "peptides": [COMMON], "report_taxa_fa": true })).await;
+    assert_eq!(status, StatusCode::OK);
+    let item = &with["peptides"][0];
+
+    let annotations: Vec<&String> = item["fa"]["data"].as_object().expect("the annotations").keys().collect();
+    assert_eq!(annotations, [
+        "EC:1.1.1.1",
+        "EC:2.7.11.1",
+        "GO:0005515",
+        "GO:0009279",
+        "IPR:IPR008816",
+        "IPR:IPR016364"
+    ]);
+    assert_eq!(
+        item["taxa_fa"],
+        json!([
+            { "taxa": [7], "annotations": [0] },
+            { "taxa": [8501], "annotations": [0, 3, 5] },
+            { "taxa": [9503], "annotations": [1, 5] },
+            { "taxa": [9], "annotations": [2] },
+            { "taxa": [8502], "annotations": [2, 3] },
+            { "taxa": [8503], "annotations": [4] }
+        ])
+    );
+}
+
 /// `tryptic` can only narrow the answer, never widen it.
 #[tokio::test(flavor = "multi_thread")]
 async fn tryptic_narrows_the_proteins_a_peptide_reaches() {
@@ -180,12 +212,13 @@ async fn an_unknown_proteome_alongside_a_known_one_is_ignored() {
 /// annotation carried only by a protein it excluded.
 #[tokio::test(flavor = "multi_thread")]
 async fn the_annotations_come_from_the_surviving_proteins_only() {
-    let (status, filtered) =
-        post_json("/mpa/pept2data", json!({ "peptides": [COMMON], "filter": { "proteins": ["P00007"] } })).await;
+    let request = json!({ "peptides": [COMMON], "filter": { "proteins": ["P00007"] }, "report_taxa_fa": true });
+    let (status, filtered) = post_json("/mpa/pept2data", request).await;
 
     assert_eq!(status, StatusCode::OK);
-    let fa = &filtered["peptides"][0]["fa"];
-    assert_eq!(fa["counts"]["all"], 1, "one protein survived the filter");
+    let item = &filtered["peptides"][0];
+    assert_eq!(item["fa"]["counts"]["all"], 1, "one protein survived the filter");
+    assert_eq!(item["taxa_fa"], json!([{ "taxa": [9], "annotations": [0] }]));
 }
 
 /// One row per distinct peptide, in the order they were sent.

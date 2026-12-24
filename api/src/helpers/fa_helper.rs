@@ -1,6 +1,10 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use index::{ProteinInfo, fa_compression::algorithm1::decode_into};
+use index::{
+    ProteinInfo,
+    fa_compression::algorithm1::{decode, decode_into}
+};
+use itertools::Itertools;
 use serde::{Serialize, Serializer};
 
 /// A struct that represents the functional annotations once aggregated
@@ -88,6 +92,40 @@ pub fn calculate_fa(proteins: &[ProteinInfo]) -> FunctionalAggregation {
     FunctionalAggregation { counts, data }
 }
 
+/// Taxa whose proteins have the same functional annotations
+#[derive(Debug, PartialEq, Serialize)]
+pub struct TaxaAnnotations {
+    pub taxa: Vec<u32>,
+    /// Positions in [`FunctionalAggregation::data`], in the order in which it is written. The same few annotations
+    /// recur in most entries, and as text they would make the response a lot larger.
+    pub annotations: BTreeSet<usize>
+}
+
+/// Links every taxon to the annotations of its proteins, which `fa` counts over all taxa.
+///
+/// Taxa with the same annotations share an entry.
+pub fn calculate_taxa_fa(proteins: &[ProteinInfo], fa: &FunctionalAggregation) -> Vec<TaxaAnnotations> {
+    let positions: Vec<&str> = fa.data.keys().map(String::as_str).sorted_unstable().collect();
+
+    // Many proteins of a peptide have the same list of annotations, so each list is decoded once.
+    let mut lists: HashMap<&[u8], Vec<usize>> = HashMap::new();
+    let mut per_taxon: BTreeMap<u32, BTreeSet<usize>> = BTreeMap::new();
+    for protein in proteins {
+        let list = lists.entry(protein.annotations).or_insert_with(|| {
+            let annotations = decode(protein.annotations);
+            annotations.split(';').filter_map(|annotation| positions.binary_search(&annotation).ok()).collect()
+        });
+        per_taxon.entry(protein.taxon).or_default().extend(list.iter());
+    }
+
+    let mut taxa_per_set: BTreeMap<BTreeSet<usize>, Vec<u32>> = BTreeMap::new();
+    for (taxon, annotations) in per_taxon {
+        taxa_per_set.entry(annotations).or_default().push(taxon);
+    }
+
+    taxa_per_set.into_iter().map(|(annotations, taxa)| TaxaAnnotations { taxa, annotations }).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -161,5 +199,25 @@ mod tests {
         assert_eq!(fa.counts.get("GO"), Some(&0));
         assert_eq!(fa.counts.get("IPR"), Some(&0));
         assert!(fa.data.is_empty());
+    }
+
+    /// Taxon 8 has in two proteins what taxon 5 has in one, so they share an entry. Taxon 3 has
+    /// nothing, which is an entry too: every taxon is in the answer once.
+    #[test]
+    fn taxa_with_the_same_annotations_share_an_entry() {
+        let (ec, go) = (encoded("EC:1.1.1.1"), encoded("GO:0001"));
+        let (both, none) = (encoded("GO:0001;EC:1.1.1.1"), encoded(""));
+        let proteins = [(8, &go), (3, &none), (8, &ec), (5, &both), (9, &go)]
+            .map(|(taxon, annotations)| ProteinInfo { taxon, ..protein("P1", annotations) });
+
+        let entry = |taxa: &[u32], annotations: &[usize]| TaxaAnnotations {
+            taxa: taxa.to_vec(),
+            annotations: annotations.iter().copied().collect()
+        };
+        assert_eq!(calculate_taxa_fa(&proteins, &calculate_fa(&proteins)), [
+            entry(&[3], &[]),
+            entry(&[5, 8], &[0, 1]),
+            entry(&[9], &[1])
+        ]);
     }
 }

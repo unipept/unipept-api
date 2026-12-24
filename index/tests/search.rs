@@ -166,6 +166,31 @@ fn a_cutoff_truncates_the_matches_and_flags_it() {
     assert!(!unique.cutoff_used, "a single match is below any cutoff");
 }
 
+/// With one substitution a peptide finds the proteins that differ from it in one residue, and not those that hold it
+/// as it is. The options mean what they mean in an exact search.
+#[test]
+fn one_substitution_takes_the_options_of_an_exact_search() {
+    let (_dir, index) = corpus_index();
+    let matches = |peptide: &str, equate_il, tryptic, cutoff| -> Vec<(usize, bool)> {
+        index
+            .analyse_one_substitution(&[peptide.to_string()], equate_il, tryptic, cutoff)
+            .into_iter()
+            .map(|result| (result.proteins.len(), result.cutoff_used))
+            .collect()
+    };
+
+    assert_eq!(matches(COMMON, false, false, None), []);
+
+    let near_common = "AAGAK"; // COMMON with a G substituted
+    assert_eq!(matches(near_common, false, false, None), [(7, false)]);
+    assert_eq!(matches(near_common, false, true, None), [(4, false)], "three of the seven are not cut out by trypsin");
+    assert_eq!(matches(near_common, false, false, Some(2)), [(2, true)]);
+
+    // Leucine for isoleucine is a substitution, unless the two are equated.
+    assert_eq!(matches(IL_ISOLEUCINE, false, false, None), [(1, false)]);
+    assert_eq!(matches(IL_ISOLEUCINE, true, false, None), []);
+}
+
 /// `analyse_taxa` is the cheap path `pept2lca` takes: it never retrieves an accession or an
 /// annotation. Substituting it for `analyse` is only sound if it reports the same taxa.
 #[test]

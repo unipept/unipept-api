@@ -98,14 +98,15 @@ async fn tryptic_narrows_the_proteins_a_peptide_reaches() {
 }
 
 /// `one_substitution` answers with the proteins that differ from the peptide in one residue, and
-/// not with those that hold it as it is.
+/// not with those that hold it as it is. Peptides of fewer than 13 residues are not searched.
 #[tokio::test(flavor = "multi_thread")]
 async fn one_substitution_finds_what_differs_in_one_residue() {
-    let substituted = "AWDIQNAK"; // UNIQUE with its G substituted
-    let peptides = json!([UNIQUE, substituted]);
+    let held = "AWDIQNGKVSTLN"; // UNIQUE and what follows it in P00001
+    let substituted = "AWDIQNAKVSTLN"; // the same with a G substituted
+    let peptides = json!([held, substituted, "AWDIQNAKVSTL"]);
 
     let (_, exact) = post_json("/mpa/pept2data", json!({ "peptides": peptides })).await;
-    assert_eq!(sequences(&exact), [UNIQUE]);
+    assert_eq!(sequences(&exact), [held]);
 
     let (status, near) = post_json("/mpa/pept2data", json!({ "peptides": peptides, "one_substitution": true })).await;
     assert_eq!(status, StatusCode::OK);

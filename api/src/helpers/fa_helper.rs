@@ -1,9 +1,6 @@
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
 
-use index::{
-    ProteinInfo,
-    fa_compression::algorithm1::{decode, decode_into}
-};
+use index::{ProteinInfo, fa_compression::algorithm1::decode};
 use itertools::Itertools;
 use serde::{Serialize, Serializer};
 
@@ -28,66 +25,30 @@ where
 }
 
 pub fn calculate_fa(proteins: &[ProteinInfo]) -> FunctionalAggregation {
-    // Keep track of the proteins that have any annotation
-    let mut proteins_with_annotations: HashSet<&str> = HashSet::new();
-
-    // Keep track of the proteins that have a certain annotation
-    let mut proteins_with_ec: HashSet<&str> = HashSet::new();
-    let mut proteins_with_go: HashSet<&str> = HashSet::new();
-    let mut proteins_with_ipr: HashSet<&str> = HashSet::new();
-
-    // Keep track of the counts of the different annotations
+    let mut counts: HashMap<String, usize> = ["all", "EC", "GO", "IPR"].map(|kind| (kind.to_string(), 0)).into();
     let mut data: HashMap<String, u32> = HashMap::new();
 
-    // Reused across proteins. `decode_into` appends, so this has to be cleared every iteration
-    // or annotations leak from one protein into the next and every count inflates.
-    let mut annotations = String::new();
-
-    for protein in proteins.iter() {
-        // The index hands back the annotations still encoded, so this is where they are decoded —
-        // after the caller's filters have run, rather than for every hit the index examined.
-        annotations.clear();
-        decode_into(protein.annotations, &mut annotations);
+    // The index hands back the annotations still encoded, so this is where they are decoded, after the caller's
+    // filters have run. Many proteins of a peptide have the same list of annotations, so each list is decoded once.
+    for (list, proteins) in proteins.iter().into_group_map_by(|protein| protein.annotations) {
+        // A protein with no annotations decodes to "", which would split into one empty segment.
+        let annotations = decode(list);
+        if annotations.is_empty() {
+            continue;
+        }
 
         for annotation in annotations.split(';') {
-            // A protein with no annotations decodes to "", which splits into one empty segment.
-            // Skipping it here is what lets the map never hold an empty key in the first place.
-            if annotation.is_empty() {
-                continue;
-            }
+            *data.entry(annotation.to_string()).or_default() += proteins.len() as u32;
+        }
 
-            match annotation.chars().next() {
-                Some('E') => {
-                    proteins_with_ec.insert(protein.uniprot_accession);
-                    proteins_with_annotations.insert(protein.uniprot_accession);
-                }
-                Some('G') => {
-                    proteins_with_go.insert(protein.uniprot_accession);
-                    proteins_with_annotations.insert(protein.uniprot_accession);
-                }
-                Some('I') => {
-                    proteins_with_ipr.insert(protein.uniprot_accession);
-                    proteins_with_annotations.insert(protein.uniprot_accession);
-                }
-                _ => {}
-            };
-
-            // Allocating only for a term not seen yet: `entry` would need an owned key on every
-            // occurrence, and the same handful of terms recur across the whole result set.
-            match data.get_mut(annotation) {
-                Some(count) => *count += 1,
-                None => {
-                    data.insert(annotation.to_string(), 1);
-                }
+        // A protein is here once for every place where it has the peptide.
+        let distinct = proteins.iter().unique_by(|protein| protein.uniprot_accession).count();
+        for (kind, count) in &mut counts {
+            if kind == "all" || annotations.contains(kind.as_str()) {
+                *count += distinct;
             }
         }
     }
-
-    let mut counts: HashMap<String, usize> = HashMap::new();
-    counts.insert("all".to_string(), proteins_with_annotations.len());
-    counts.insert("EC".to_string(), proteins_with_ec.len());
-    counts.insert("GO".to_string(), proteins_with_go.len());
-    counts.insert("IPR".to_string(), proteins_with_ipr.len());
 
     FunctionalAggregation { counts, data }
 }
@@ -168,15 +129,15 @@ mod tests {
     }
 
     /// `counts` is per protein and `data` is per occurrence, so two entries for one accession
-    /// count once in the first and twice in the second.
+    /// count once in the first and twice in the second. Another protein with the same list counts in both.
     #[test]
     fn one_accession_twice_counts_as_one_protein() {
         let go = encoded("GO:0001");
-        let fa = calculate_fa(&[protein("P1", &go), protein("P1", &go)]);
+        let fa = calculate_fa(&[protein("P1", &go), protein("P1", &go), protein("P2", &go)]);
 
-        assert_eq!(fa.counts.get("all"), Some(&1));
-        assert_eq!(fa.counts.get("GO"), Some(&1));
-        assert_eq!(fa.data.get("GO:0001"), Some(&2));
+        assert_eq!(fa.counts.get("all"), Some(&2));
+        assert_eq!(fa.counts.get("GO"), Some(&2));
+        assert_eq!(fa.data.get("GO:0001"), Some(&3));
     }
 
     /// `mpa/pept2data` serialises both maps as they stand, so their key order is part of the

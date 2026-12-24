@@ -117,14 +117,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071ee5ebf2138e3ad180e0aacf6940c2cab5e6d8333741d9925c7bee2b153f39"
 dependencies = [
  "askama_parser",
- "basic-toml",
- "glob",
  "memchr",
  "proc-macro2",
  "quote",
  "rustc-hash",
- "serde",
- "serde_derive",
  "syn 3.0.5",
 ]
 
@@ -144,8 +140,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2c5ae75772275d268b03ab8bdccdd12117b6169ee23256942b34e46c9f476583"
 dependencies = [
  "rustc-hash",
- "serde",
- "serde_derive",
  "unicode-ident",
  "winnow",
 ]
@@ -285,18 +279,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
-name = "basic-toml"
-version = "0.1.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ba62675e8242a4c4e806d12f11d136e626e6c8361d6b829310732241652a178a"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "binary-traits"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 
 [[package]]
 name = "bindgen"
@@ -320,7 +305,7 @@ dependencies = [
 [[package]]
 name = "bitarray"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "memory-hints",
 ]
@@ -833,13 +818,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
 name = "fa-compression"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 
 [[package]]
 name = "fastrand"
@@ -889,9 +874,9 @@ checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -1527,9 +1512,9 @@ checksum = "09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2"
 
 [[package]]
 name = "libc"
-version = "0.2.183"
+version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b5b646652bf6661599e1da8901b3b9522896f01e736bad5f723fe7a3a27f899d"
+checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "libdivsufsort-rs"
@@ -1553,7 +1538,7 @@ dependencies = [
 [[package]]
 name = "libsais64-rs"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "bindgen",
 ]
@@ -1615,7 +1600,7 @@ dependencies = [
 [[package]]
 name = "memory-hints"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "libc",
  "memmap2",
@@ -1782,9 +1767,9 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "pin-project-lite"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "pkg-config"
@@ -1867,7 +1852,7 @@ dependencies = [
 [[package]]
 name = "protein-metadata"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bytelines",
@@ -1880,7 +1865,7 @@ dependencies = [
 [[package]]
 name = "protein-text"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bitarray",
@@ -1933,16 +1918,16 @@ dependencies = [
 
 [[package]]
 name = "quinn-udp"
-version = "0.5.15"
+version = "0.5.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35a133f956daabe89a61a685c2649f13d82d5aa4bd5d12d1277e1072a21c0694"
+checksum = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"
 dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2133,15 +2118,15 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.4"
+version = "1.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
+checksum = "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51"
 dependencies = [
  "bitflags",
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2198,7 +2183,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2234,7 +2219,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 [[package]]
 name = "sa-builder"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "clap",
@@ -2248,7 +2233,7 @@ dependencies = [
 [[package]]
 name = "sa-index"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bitarray",
@@ -2265,7 +2250,7 @@ dependencies = [
 [[package]]
 name = "sa-server"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "axum",
  "binary-traits",
@@ -2350,9 +2335,9 @@ checksum = "d767eb0aabc880b29956c35734170f26ed551a859dbd361d140cdbeca61ab1e2"
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -2360,18 +2345,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2380,9 +2365,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.154"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -2631,10 +2616,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3001,9 +2986,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -3235,7 +3220,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

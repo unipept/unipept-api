@@ -83,12 +83,55 @@ async fn tryptic_narrows_the_proteins_a_peptide_reaches() {
     assert!(taxa(&tryptic).is_subset(&taxa(&all)));
 }
 
+/// `one_substitution` answers with the proteins that differ from the peptide in one residue, and
+/// not with those that hold it as it is. Peptides of fewer than 13 residues are not searched.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_substitution_finds_what_differs_in_one_residue() {
+    let held = "AWDIQNGKVSTLN"; // UNIQUE and what follows it in P00001
+    let substituted = "AWDIQNAKVSTLN"; // the same with a G substituted
+    let peptides = json!([held, substituted, "AWDIQNAKVSTL"]);
+
+    let (_, exact) = post_json("/mpa/pept2data", json!({ "peptides": peptides })).await;
+    assert_eq!(sequences(&exact), [held]);
+
+    let (status, near) = post_json("/mpa/pept2data", json!({ "peptides": peptides, "one_substitution": true })).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(sequences(&near), [substituted]);
+
+    // the rest of the answer is that of the same protein
+    let [mut exact, mut near] = [exact, near].map(|mut body| body["peptides"][0].take());
+    exact["sequence"].take();
+    near["sequence"].take();
+    assert_eq!(near, exact);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_cutoff_is_reported_on_the_result() {
     let (status, capped) = post_json("/mpa/pept2data", json!({ "peptides": [COMMON], "cutoff": 2 })).await;
 
     assert_eq!(status, StatusCode::OK);
     assert_eq!(capped["peptides"][0]["cutoff_used"], true);
+}
+
+/// The other options do with one substitution what they do in an exact search.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_substitution_takes_the_options_of_an_exact_search() {
+    // One residue away from P00003. In P00004 it also has an L for its I, and trypsin does not cut it out.
+    let peptide = "IPTLNAGVKAAGAK";
+
+    for (option, value, taxa) in [
+        ("tryptic", json!(false), json!([8502, 8503])),
+        ("tryptic", json!(true), json!([8502])),
+        ("equate_il", json!(false), json!([8502])),
+        ("cutoff", json!(0), json!(null))
+    ] {
+        let mut request = json!({ "peptides": [peptide], "one_substitution": true, "report_taxa": true });
+        request[option] = value;
+
+        let (status, body) = post_json("/mpa/pept2data", request).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body["peptides"][0]["taxa"], taxa, "{option}");
+    }
 }
 
 // ── the filter parameter ─────────────────────────────────────────────────────────────────────────

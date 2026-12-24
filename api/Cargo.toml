@@ -6,7 +6,7 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-askama = "0.16.1"
+askama = { version = "0.16.1", default-features = false, features = ["derive", "std", "urlencode"] }
 axum = { version = "0.8.9", features = ["macros", "form", "multipart"] }
 clap = { version = "4.5.1", features = ["derive"] }
 database = { path = "../database" }

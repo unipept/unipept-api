@@ -18,7 +18,7 @@ pub struct FunctionalAggregation {
     pub data: HashMap<String, u32>
 }
 
-/// Writes a map in key order.
+/// Writes a map in key order, which is what the positions in [`TaxaAnnotations`] count.
 fn in_key_order<S, V>(map: &HashMap<String, V>, serializer: S) -> Result<S::Ok, S::Error>
 where
     S: Serializer,
@@ -93,7 +93,7 @@ pub fn calculate_fa(proteins: &[ProteinInfo]) -> FunctionalAggregation {
 }
 
 /// Taxa whose proteins have the same functional annotations
-#[derive(Debug, PartialEq, Serialize)]
+#[derive(Debug, Serialize)]
 pub struct TaxaAnnotations {
     pub taxa: Vec<u32>,
     /// Positions in [`FunctionalAggregation::data`], in the order in which it is written. The same few annotations
@@ -203,6 +203,8 @@ mod tests {
 
     /// Taxon 8 has in two proteins what taxon 5 has in one, so they share an entry. Taxon 3 has
     /// nothing, which is an entry too: every taxon is in the answer once.
+    ///
+    /// Compared as text, because a position counts the keys of `data` as they are written.
     #[test]
     fn taxa_with_the_same_annotations_share_an_entry() {
         let (ec, go) = (encoded("EC:1.1.1.1"), encoded("GO:0001"));
@@ -210,14 +212,12 @@ mod tests {
         let proteins = [(8, &go), (3, &none), (8, &ec), (5, &both), (9, &go)]
             .map(|(taxon, annotations)| ProteinInfo { taxon, ..protein("P1", annotations) });
 
-        let entry = |taxa: &[u32], annotations: &[usize]| TaxaAnnotations {
-            taxa: taxa.to_vec(),
-            annotations: annotations.iter().copied().collect()
-        };
-        assert_eq!(calculate_taxa_fa(&proteins, &calculate_fa(&proteins)), [
-            entry(&[3], &[]),
-            entry(&[5, 8], &[0, 1]),
-            entry(&[9], &[1])
-        ]);
+        let fa = calculate_fa(&proteins);
+        let json = serde_json::to_string(&(&fa, calculate_taxa_fa(&proteins, &fa))).expect("serialisable");
+
+        let entries =
+            r#"[{"taxa":[3],"annotations":[]},{"taxa":[5,8],"annotations":[0,1]},{"taxa":[9],"annotations":[1]}]"#;
+        assert!(json.contains(r#""data":{"EC:1.1.1.1":2,"GO:0001":3}"#), "{json}");
+        assert!(json.contains(entries), "{json}");
     }
 }

@@ -97,6 +97,27 @@ async fn tryptic_narrows_the_proteins_a_peptide_reaches() {
     assert!(taxa(&tryptic).is_subset(&taxa(&all)));
 }
 
+/// `one_substitution` answers with the proteins that differ from the peptide in one residue, and
+/// not with those that hold it as it is.
+#[tokio::test(flavor = "multi_thread")]
+async fn one_substitution_finds_what_differs_in_one_residue() {
+    let substituted = "AWDIQNAK"; // UNIQUE with its G substituted
+    let peptides = json!([UNIQUE, substituted]);
+
+    let (_, exact) = post_json("/mpa/pept2data", json!({ "peptides": peptides })).await;
+    assert_eq!(sequences(&exact), [UNIQUE]);
+
+    let (status, near) = post_json("/mpa/pept2data", json!({ "peptides": peptides, "one_substitution": true })).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(sequences(&near), [substituted]);
+
+    // the rest of the answer is that of the same protein
+    let [mut exact, mut near] = [exact, near].map(|mut body| body["peptides"][0].take());
+    exact["sequence"].take();
+    near["sequence"].take();
+    assert_eq!(near, exact);
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_cutoff_is_reported_on_the_result() {
     let (status, capped) = post_json("/mpa/pept2data", json!({ "peptides": [COMMON], "cutoff": 2 })).await;

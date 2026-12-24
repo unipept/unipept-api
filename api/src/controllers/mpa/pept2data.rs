@@ -10,7 +10,9 @@ use crate::{
     controllers::{
         api::{default_cutoff, default_validate_taxa},
         generate_handlers,
-        mpa::{default_equate_il, default_report_taxa, default_report_taxa_fa, default_tryptic},
+        mpa::{
+            default_equate_il, default_one_substitution, default_report_taxa, default_report_taxa_fa, default_tryptic
+        },
         request::Flag
     },
     errors::ApiError,
@@ -35,6 +37,9 @@ pub struct Parameters {
     equate_il: Flag,
     #[serde(default = "default_tryptic")]
     tryptic: Flag,
+    /// Match each peptide with exactly one residue substituted, instead of as it is.
+    #[serde(default = "default_one_substitution")]
+    one_substitution: Flag,
     #[serde(default = "default_cutoff")]
     cutoff: usize,
     #[serde(default = "default_report_taxa")]
@@ -81,6 +86,7 @@ async fn handler(
         peptides,
         equate_il: Flag(equate_il),
         tryptic: Flag(tryptic),
+        one_substitution: Flag(one_substitution),
         cutoff,
         report_taxa: Flag(report_taxa),
         report_taxa_fa: Flag(report_taxa_fa),
@@ -118,7 +124,13 @@ async fn handler(
     // results may safely be held across an `.await`. `block_in_place` does require a
     // multi-threaded runtime, so a `#[tokio::test]` covering this handler needs
     // `flavor = "multi_thread"`.
-    let result = tokio::task::block_in_place(|| index.analyse(&peptides, equate_il, tryptic, Some(cutoff)));
+    let result = tokio::task::block_in_place(|| {
+        if one_substitution {
+            index.analyse_one_substitution(&peptides, equate_il, tryptic, Some(cutoff))
+        } else {
+            index.analyse(&peptides, equate_il, tryptic, Some(cutoff))
+        }
+    });
 
     Ok(Data {
         peptides: result

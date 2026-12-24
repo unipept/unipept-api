@@ -117,7 +117,7 @@ async fn get_and_post_answer_alike() {
         (
             format!(
                 "/mpa/pept2data?peptides[]={UNIQUE}&peptides[]={GENUS_SHARED}&equate_il=true&tryptic=false&\
-                 cutoff=100&report_taxa=true&validate_taxa=true&filter[taxa][]=8501&filter[taxa][]=8502"
+                 cutoff=100&report_taxa=true&report_taxa_fa=true&validate_taxa=true&filter[taxa][]=8501&filter[taxa][]=8502"
             ),
             json!({
                 "peptides": input,
@@ -125,6 +125,7 @@ async fn get_and_post_answer_alike() {
                 "tryptic": false,
                 "cutoff": 100,
                 "report_taxa": true,
+                "report_taxa_fa": true,
                 "validate_taxa": true,
                 "filter": { "taxa": [8501, 8502] }
             })

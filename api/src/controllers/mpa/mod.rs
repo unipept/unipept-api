@@ -17,3 +17,7 @@ pub fn default_tryptic() -> Flag {
 pub fn default_report_taxa() -> Flag {
     Flag(false)
 }
+
+pub fn default_report_taxa_fa() -> Flag {
+    Flag(false)
+}

@@ -14,6 +14,10 @@ pub fn default_tryptic() -> Flag {
     Flag(false)
 }
 
+pub fn default_one_substitution() -> Flag {
+    Flag(false)
+}
+
 pub fn default_report_taxa() -> Flag {
     Flag(false)
 }

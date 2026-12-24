@@ -5,7 +5,7 @@ pub use errors::{IndexError, LoadIndexError};
 /// dependency on the index repository, and cannot end up on a different version of it.
 pub use fa_compression;
 pub use sa_index::peptide_search::{ProteinInfo, SearchResult, TaxaSearchResult};
-use sa_index::peptide_search::{search_all_peptides, search_all_peptides_taxa};
+use sa_index::peptide_search::{search_all_peptides, search_all_peptides_one_substitution, search_all_peptides_taxa};
 use sa_server::{ActiveSearcher, load_kmer_table_file, load_mapping_file, load_proteins_file, load_suffix_array_file};
 
 mod errors;
@@ -75,6 +75,18 @@ impl Index {
         cutoff: Option<usize>
     ) -> Vec<SearchResult<'a>> {
         search_all_peptides(&self.searcher, peptides, cutoff.unwrap_or(10_000), equate_il, tryptic)
+    }
+
+    /// Like `analyse`, but returns the proteins that contain a peptide with exactly one residue substituted. Exact
+    /// matches are not among them.
+    pub fn analyse_one_substitution<'a>(
+        &'a self,
+        peptides: &'a [String],
+        equate_il: bool,
+        tryptic: bool,
+        cutoff: Option<usize>
+    ) -> Vec<SearchResult<'a>> {
+        search_all_peptides_one_substitution(&self.searcher, peptides, cutoff.unwrap_or(10_000), equate_il, tryptic)
     }
 
     /// Like `analyse`, but returns only deduplicated taxon IDs per peptide — no accession or

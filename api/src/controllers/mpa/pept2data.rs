@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use axum::{Json, extract::State};
-use index::{ProteinInfo, SearchResult};
+use index::{Index, ProteinInfo, SearchResult};
 use itertools::Itertools;
 use serde::{Deserialize, Serialize};
 
@@ -10,7 +10,9 @@ use crate::{
     controllers::{
         api::{default_cutoff, default_validate_taxa},
         generate_handlers,
-        mpa::{default_equate_il, default_report_taxa, default_report_taxa_fa, default_tryptic},
+        mpa::{
+            default_equate_il, default_one_substitution, default_report_taxa, default_report_taxa_fa, default_tryptic
+        },
         request::Flag
     },
     errors::ApiError,
@@ -27,6 +29,12 @@ use crate::{
     }
 };
 
+/// The shortest peptide that is searched with a substitution; a shorter one gets no answer.
+///
+/// Thousands of unrelated proteins differ from a short peptide in one residue. They say nothing about it, and with
+/// `tryptic` the search has to look at all of them, because only the tryptic ones count for the cutoff.
+const MIN_ONE_SUBSTITUTION_LENGTH: usize = 13;
+
 #[derive(Deserialize)]
 pub struct Parameters {
     #[serde(default)]
@@ -35,6 +43,10 @@ pub struct Parameters {
     equate_il: Flag,
     #[serde(default = "default_tryptic")]
     tryptic: Flag,
+    /// Match each peptide of at least [`MIN_ONE_SUBSTITUTION_LENGTH`] residues with exactly one residue substituted,
+    /// instead of as it is.
+    #[serde(default = "default_one_substitution")]
+    one_substitution: Flag,
     #[serde(default = "default_cutoff")]
     cutoff: usize,
     #[serde(default = "default_report_taxa")]
@@ -81,6 +93,7 @@ async fn handler(
         peptides,
         equate_il: Flag(equate_il),
         tryptic: Flag(tryptic),
+        one_substitution: Flag(one_substitution),
         cutoff,
         report_taxa: Flag(report_taxa),
         report_taxa_fa: Flag(report_taxa_fa),
@@ -93,7 +106,10 @@ async fn handler(
     }
 
     // Sanitising folds case and trims, so it has to run before anything deduplicates.
-    let peptides = distinct_peptides(&sanitize_peptides(peptides));
+    let mut peptides = distinct_peptides(&sanitize_peptides(peptides));
+    if one_substitution {
+        peptides.retain(|peptide| peptide.len() >= MIN_ONE_SUBSTITUTION_LENGTH);
+    }
 
     let taxon_store = datastore.taxon_store();
     let lineage_store = datastore.lineage_store();
@@ -118,7 +134,8 @@ async fn handler(
     // results may safely be held across an `.await`. `block_in_place` does require a
     // multi-threaded runtime, so a `#[tokio::test]` covering this handler needs
     // `flavor = "multi_thread"`.
-    let result = tokio::task::block_in_place(|| index.analyse(&peptides, equate_il, tryptic, Some(cutoff)));
+    let search = if one_substitution { Index::analyse_one_substitution } else { Index::analyse };
+    let result = tokio::task::block_in_place(|| search(&index, &peptides, equate_il, tryptic, Some(cutoff)));
 
     Ok(Data {
         peptides: result

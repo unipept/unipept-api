@@ -281,7 +281,7 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 [[package]]
 name = "binary-traits"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 
 [[package]]
 name = "bindgen"
@@ -305,7 +305,7 @@ dependencies = [
 [[package]]
 name = "bitarray"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "memory-hints",
 ]
@@ -824,7 +824,7 @@ dependencies = [
 [[package]]
 name = "fa-compression"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 
 [[package]]
 name = "fastrand"
@@ -1538,7 +1538,7 @@ dependencies = [
 [[package]]
 name = "libsais64-rs"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "bindgen",
 ]
@@ -1600,7 +1600,7 @@ dependencies = [
 [[package]]
 name = "memory-hints"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "libc",
  "memmap2",
@@ -1852,7 +1852,7 @@ dependencies = [
 [[package]]
 name = "protein-metadata"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bytelines",
@@ -1865,7 +1865,7 @@ dependencies = [
 [[package]]
 name = "protein-text"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bitarray",
@@ -2219,7 +2219,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 [[package]]
 name = "sa-builder"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "clap",
@@ -2233,7 +2233,7 @@ dependencies = [
 [[package]]
 name = "sa-index"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "binary-traits",
  "bitarray",
@@ -2250,7 +2250,7 @@ dependencies = [
 [[package]]
 name = "sa-server"
 version = "0.1.0"
-source = "git+https://github.com/unipept/unipept-index.git#1f07896116d1e8a48501be6c34f18663ff38aec9"
+source = "git+https://github.com/unipept/unipept-index.git#bb59c2282db0f05a9bc4bc7659a9028c1b407aa7"
 dependencies = [
  "axum",
  "binary-traits",
@@ -2616,7 +2616,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

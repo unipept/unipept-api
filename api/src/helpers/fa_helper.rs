@@ -118,24 +118,26 @@ mod tests {
         assert_eq!(fa.counts.get("IPR"), Some(&1));
     }
 
-    /// A protein carrying no annotations must not leave an empty key behind.
+    /// A protein carrying no annotations must not leave an empty key behind. In a real index, its list is not empty: it
+    /// holds the separators between the three kinds, and only decodes to "".
     #[test]
     fn the_empty_annotation_is_not_reported() {
-        let none = encoded("");
-        let fa = calculate_fa(&[protein("P1", &none)]);
+        let (none, separators) = (encoded(""), encoded(";"));
+        assert!(!separators.is_empty());
+        let fa = calculate_fa(&[protein("P1", &none), protein("P2", &separators)]);
 
         assert!(!fa.data.contains_key(""));
         assert_eq!(fa.counts.get("all"), Some(&0));
     }
 
     /// `counts` is per protein and `data` is per occurrence, so two entries for one accession
-    /// count once in the first and twice in the second. Another protein with the same list counts in both.
+    /// count once in the first and twice in the second. The index returns other proteins between them.
     #[test]
     fn one_accession_twice_counts_as_one_protein() {
-        let go = encoded("GO:0001");
-        let fa = calculate_fa(&[protein("P1", &go), protein("P1", &go), protein("P2", &go)]);
+        let (go, ec) = (encoded("GO:0001"), encoded("EC:1.1.1.1"));
+        let fa = calculate_fa(&[protein("P1", &go), protein("P2", &go), protein("P3", &ec), protein("P1", &go)]);
 
-        assert_eq!(fa.counts.get("all"), Some(&2));
+        assert_eq!(fa.counts.get("all"), Some(&3));
         assert_eq!(fa.counts.get("GO"), Some(&2));
         assert_eq!(fa.data.get("GO:0001"), Some(&3));
     }
